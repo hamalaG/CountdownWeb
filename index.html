@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8eee9">
+<title>Until we hang out ✨</title>
+<style>
+  :root { color-scheme: light; --ink:#342d3a; --muted:#766c7a; --rose:#d96e83; --paper:#fffaf6; --line:#eadbd8; }
+  * { box-sizing:border-box }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; color:var(--ink); background:radial-gradient(ellipse at 50% 0%,#f7dce1 0,transparent 48%),#f8eee9; font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { width:min(100%,470px); overflow:hidden; border:1px solid #eadbd8; border-radius:30px; background:var(--paper); box-shadow:0 24px 70px #5734411c; }
+  .top { padding:30px 28px 20px; text-align:center; }
+  .eyebrow { margin:0 0 12px; color:var(--rose); font-size:12px; font-weight:750; letter-spacing:.16em; text-transform:uppercase; }
+  h1 { margin:0; font-size:clamp(27px,7vw,36px); letter-spacing:-.04em; line-height:1.1; }
+  .days-main { margin:20px 0 0; color:var(--rose); font-size:clamp(86px,23vw,116px); font-weight:800; line-height:.94; letter-spacing:-.085em; font-variant-numeric:tabular-nums; }
+  .days-label { margin:7px 0 0; font-size:14px; font-weight:750; letter-spacing:.15em; text-transform:uppercase; }
+  .time-row { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:19px 0 0; }
+  .unit { padding:11px 4px 9px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+  .count { color:var(--rose); font-size:clamp(28px,8vw,38px); font-weight:800; line-height:1; letter-spacing:-.06em; font-variant-numeric:tabular-nums; }
+  .unit-label { margin:6px 0 0; color:var(--muted); font-size:10px; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
+  .date-pill { display:inline-flex; margin-top:15px; padding:9px 14px; align-items:center; gap:8px; border:1px solid var(--line); border-radius:99px; background:#fff; color:#574958; font-size:14px; font-weight:650; }
+  .chain-area { padding:20px 24px 22px; border-top:1px solid var(--line); background:#fff6f2; }
+  .chain-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:13px; font-size:13px; font-weight:700; }
+  .chain-head span:last-child { color:var(--muted); font-weight:550; }
+  .chain { display:grid; grid-template-columns:repeat(6,1fr); gap:9px; }
+  .link { height:25px; border:2px solid #e6b3bd; border-radius:99px; background:#f8dde2; transition:opacity .2s,transform .2s; }
+  .link.gone { opacity:.17; transform:scale(.85); background:transparent; }
+  .link:nth-child(3n+2) { border-color:#c6abc9; background:#eee3ef; }
+  .link:nth-child(3n) { border-color:#edca8a; background:#fbebc9; }
+  .link.gone:nth-child(n) { background:transparent; }
+  .action { display:block; width:100%; margin-top:19px; padding:13px 16px; border:0; border-radius:14px; background:var(--rose); color:#fff; font:inherit; font-size:15px; font-weight:750; cursor:pointer; box-shadow:0 5px 14px #d96e8333; }
+  .action:hover { background:#c95c73; }
+  .action:focus-visible { outline:3px solid #774454; outline-offset:3px; }
+  .action:disabled { cursor:default; background:#b7a8ae; box-shadow:none; }
+  .note { min-height:19px; margin:10px 0 0; color:var(--muted); text-align:center; font-size:12px; }
+  footer { padding:0 24px 19px; color:#998b92; text-align:center; font-size:11px; }
+  @media(max-width:380px) { .top{padding-inline:19px}.chain-area{padding-inline:18px}.chain{gap:7px}.unit-label{font-size:9px} }
+</style>
+</head>
+<body>
+<main aria-label="Friend visit countdown">
+  <section class="top">
+    <p class="eyebrow">Something lovely is coming</p>
+    <h1>Until we hang out ✨</h1>
+    <div role="timer" aria-label="Countdown to December 31, 2026">
+      <div class="days-main" id="days">24</div>
+      <p class="days-label">days to go</p>
+      <div class="time-row">
+      <div class="unit"><div class="count" id="hours">00</div><p class="unit-label">Hours</p></div>
+      <div class="unit"><div class="count" id="minutes">00</div><p class="unit-label">Minutes</p></div>
+      <div class="unit"><div class="count" id="seconds">00</div><p class="unit-label">Seconds</p></div>
+      </div>
+    </div>
+    <div class="date-pill">🗓️ <span>December 31, 2026</span></div>
+  </section>
+  <section class="chain-area" aria-label="Virtual paper chain">
+    <div class="chain-head"><span>Your countdown chain</span><span id="links-label">24 links left</span></div>
+    <div class="chain" id="chain" aria-label="24 paper chain links"></div>
+    <button class="action" id="remove" type="button">Take off today's link</button>
+    <p class="note" id="note" aria-live="polite">One link a day. The last one means visit day!</p>
+  </section>
+  <footer>Made with a little excitement 💗</footer>
+</main>
+<script>
+(() => {
+  const visit = new Date(2026, 11, 31, 0, 0, 0, 0);
+  const total = Math.max(0, Math.round((Date.UTC(2026,11,31)-Date.UTC(2026,11,7))/86400000));
+  const dateKey = () => { const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; };
+  const elapsed = () => Math.max(0, Math.floor((Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-Date.UTC(2026,11,7))/86400000));
+  const keys = { removed:'visit-countdown-removed', day:'visit-countdown-day' };
+  const $days=document.getElementById('days'), $hours=document.getElementById('hours'), $minutes=document.getElementById('minutes'), $seconds=document.getElementById('seconds'), $chain=document.getElementById('chain'), $label=document.getElementById('links-label'), $button=document.getElementById('remove'), $note=document.getElementById('note');
+  function render() {
+    const now=new Date();
+    const remaining=Math.max(0,visit.getTime()-now.getTime());
+    const left=Math.max(0, Math.ceil((Date.UTC(2026,11,31)-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/86400000));
+    const days=Math.floor(remaining/86400000), hours=Math.floor(remaining%86400000/3600000), minutes=Math.floor(remaining%3600000/60000), seconds=Math.floor(remaining%60000/1000);
+    $days.textContent=days;
+    $hours.textContent=String(hours).padStart(2,'0');
+    $minutes.textContent=String(minutes).padStart(2,'0');
+    $seconds.textContent=String(seconds).padStart(2,'0');
+    let removed=Math.min(total,Number(localStorage.getItem(keys.removed)||0));
+    // Catch the chain up by elapsed calendar days so it stays in step with the real countdown.
+    removed=Math.max(removed,Math.min(total,elapsed()));
+    localStorage.setItem(keys.removed,String(removed));
+    $label.textContent=`${total-removed} ${total-removed===1?'link':'links'} left`;
+    $chain.replaceChildren(...Array.from({length:total},(_,i)=>{const el=document.createElement('span');el.className='link'+(i>=total-removed?' gone':'');el.setAttribute('aria-hidden','true');return el;}));
+    const usedToday=localStorage.getItem(keys.day)===dateKey();
+    const isVisitDay=left===0;
+    $button.disabled=usedToday||removed>=total||isVisitDay;
+    $button.textContent=isVisitDay?'They’re here!':usedToday?'Today’s link is off':'Take off today’s link';
+    $note.textContent=isVisitDay?'The countdown is over. Have the best visit!':usedToday?'Come back tomorrow to remove the next link.':'One link a day. The last one means visit day!';
+  }
+  $button.addEventListener('click',()=>{localStorage.setItem(keys.removed,String(Math.min(total,Number(localStorage.getItem(keys.removed)||0)+1)));localStorage.setItem(keys.day,dateKey());render();});
+  render(); setInterval(render,1000);
+})();
+</script>
+</body>
+</html>
